@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYRATMA BLOX FRUIT — Script Hub</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121a24;
+      --panel-2: #182330;
+      --border: #233245;
+      --text: #e7eef7;
+      --muted: #8aa0b8;
+      --accent: #22d3a6;
+      --accent-2: #16a37f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #16324a 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      padding: 48px 16px 24px;
+    }
+    .logo {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--accent), #5eead4, #38bdf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 16px 64px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    .card p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .lua {
+      background: #0a0f15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #9fe8d2;
+      overflow-x: auto;
+      white-space: pre;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    button:hover { background: #1f2d3d; border-color: #2d4259; }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #05231b;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--accent);
+      border: 1px solid rgba(34, 211, 166, 0.35);
+      background: rgba(34, 211, 166, 0.08);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      padding: 28px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding-bottom: 28px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: #05231b;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">AYRATMA BLOX FRUIT</div>
+    <div class="sub">Script Hub &middot; Kopyala, executor'a yapıştır, çalıştır</div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Nasıl kullanılır?</h2>
+      <p>1) Aşağıdaki scriptlerden birinin <b>Loadstring Kopyala</b> butonuna bas.
+         2) Delta gibi executor'unda yeni script aç ve satırı yapıştır.
+         3) Çalıştır — kod GitHub'daki raw linkten otomatik yüklenir.</p>
+    </div>
+
+    <div id="list"></div>
+  </main>
+
+  <footer>AYRATMA BLOX FRUIT &mdash; GitHub Pages</footer>
+  <div class="toast" id="toast">Kopyalandı!</div>
+
+  <script>
+    // ==== AYARLAR: GitHub kullanıcı adını buraya yaz ====
+    const CONFIG = {
+      user: "ayratma",
+      repo: "AYRATMABLOXFRUIT",
+      branch: "main"
+    };
+
+    // ==== SCRIPT LİSTESİ: yeni script ekleyince bir satır ekle ====
+    const SCRIPTS = [
+      { name: "Örnek Script", file: "ornek.lua", desc: "Şablon / deneme scripti." }
+      // { name: "Farm", file: "farm.lua", desc: "Otomatik farm." },
+    ];
+
+    const baseRaw = `https://raw.githubusercontent.com/${CONFIG.user}/${CONFIG.repo}/${CONFIG.branch}/scripts/`;
+
+    function makeLoadstring(file) {
+      return `loadstring(game:HttpGet("${baseRaw}${file}"))()`;
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1400);
+    }
+
+    async function copy(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(label + " kopyalandı!");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        toast(label + " kopyalandı!");
+      }
+    }
+
+    function render() {
+      const list = document.getElementById("list");
+      if (!SCRIPTS.length) {
+        list.innerHTML = `<div class="card empty">Henüz script eklenmedi.</div>`;
+        return;
+      }
+      list.innerHTML = SCRIPTS.map((s, i) => {
+        const ls = makeLoadstring(s.file);
+        return `
+          <div class="card">
+            <h2>${s.name} <span class="badge">${s.file}</span></h2>
+            <p>${s.desc || ""}</p>
+            <div class="lua">${ls}</div>
+            <div class="row">
+              <button class="primary" data-copy="ls" data-i="${i}">Loadstring Kopyala</button>
+              <button data-copy="raw" data-i="${i}">Raw Link Kopyala</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      list.querySelectorAll("button[data-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const s = SCRIPTS[+btn.dataset.i];
+          if (btn.dataset.copy === "ls") copy(makeLoadstring(s.file), "Loadstring");
+          else copy(baseRaw + s.file, "Raw link");
+        });
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
