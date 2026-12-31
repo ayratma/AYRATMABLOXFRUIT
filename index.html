@@ -136,48 +136,151 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
     }
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+    .hidden { display: none !important; }
+    #gate {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(800px 400px at 50% 0%, #16324a 0%, var(--bg) 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 22px;
+      text-align: center;
+    }
+    .gate-card h1 {
+      font-size: 20px;
+      margin: 0 0 6px;
+    }
+    .gate-card p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+    .gate-card input {
+      width: 100%;
+      background: #0a0f15;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .gate-card input:focus { border-color: var(--accent); }
+    .gate-card button { width: 100%; }
+    .gate-error {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip {
+      font-size: 12px;
+      color: #cfe0f2;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="logo">AYRATMA BLOX FRUIT</div>
-    <div class="sub">Script Hub &middot; Kopyala, executor'a yapıştır, çalıştır</div>
-  </header>
-
-  <main>
-    <div class="card">
-      <h2>Nasıl kullanılır?</h2>
-      <p>1) Aşağıdaki scriptlerden birinin <b>Loadstring Kopyala</b> butonuna bas.
-         2) Delta gibi executor'unda yeni script aç ve satırı yapıştır.
-         3) Çalıştır — kod GitHub'daki raw linkten otomatik yüklenir.</p>
+  <div id="gate">
+    <div class="gate-card">
+      <h1>🔒 Erişim Kilitli</h1>
+      <p>Bu sayfa sadece site sahibi ve yetkili loadstring kullanıcıları içindir. Devam etmek için erişim anahtarını gir.</p>
+      <input id="gateKey" type="password" placeholder="Erişim anahtarı" autocomplete="off" />
+      <button class="primary" id="gateBtn">Giriş Yap</button>
+      <div class="gate-error" id="gateError"></div>
     </div>
+  </div>
 
-    <div id="list"></div>
-  </main>
+  <div id="app" class="hidden">
+    <header>
+      <div class="logo">AYRATMA BLOX FRUIT</div>
+      <div class="sub">Script Hub &middot; Kopyala, executor'a yapıştır, çalıştır</div>
+    </header>
 
-  <footer>AYRATMA BLOX FRUIT &mdash; GitHub Pages</footer>
+    <main>
+      <div class="card">
+        <h2>Nasıl kullanılır?</h2>
+        <p>1) Aşağıdaki scriptlerden birinin <b>Loadstring Kopyala</b> butonuna bas.
+           2) Delta gibi executor'unda yeni script aç ve satırı yapıştır.
+           3) Çalıştır — kod GitHub'daki raw linkten otomatik yüklenir.</p>
+      </div>
+
+      <div class="card">
+        <h2>Desteklenen Executor'lar <span class="badge" id="execCount"></span></h2>
+        <p>Bu scriptler aşağıdaki executor'larda çalışacak şekilde hazırlanmıştır:</p>
+        <div class="chips" id="execList"></div>
+      </div>
+
+      <div id="list"></div>
+
+      <div class="card">
+        <h2>Yönetici</h2>
+        <div class="row">
+          <button id="logoutBtn">Çıkış Yap</button>
+        </div>
+      </div>
+    </main>
+
+    <footer>AYRATMA BLOX FRUIT &mdash; GitHub Pages</footer>
+  </div>
+
   <div class="toast" id="toast">Kopyalandı!</div>
 
   <script>
-    // ==== AYARLAR: GitHub kullanıcı adını buraya yaz ====
+    // ==== AYARLAR ====
     const CONFIG = {
       user: "ayratma",
       repo: "AYRATMABLOXFRUIT",
-      branch: "main"
+      branch: "main",
+      // Erişim anahtarının SHA-256 özeti. Anahtarı değiştirmek için yeni hash yaz.
+      keyHash: "4d70fabf61f5e5ac7b058a16ec74e0f4b16e163580e61d808306d22882ad4bcc"
     };
 
-    // ==== SCRIPT LİSTESİ: yeni script ekleyince bir satır ekle ====
+    // ==== SCRIPT LİSTESİ ====
     const SCRIPTS = [
       { name: "Örnek Script", file: "ornek.lua", desc: "Şablon / deneme scripti." }
       // { name: "Farm", file: "farm.lua", desc: "Otomatik farm." },
     ];
 
+    // ==== DESTEKLENEN EXECUTOR'LAR ====
+    const EXECUTORS = [
+      "Solara", "Wave", "Potassium", "Volt", "Real Executor", "Velocity",
+      "Synapse Z", "Codex", "Vega X", "Arceus X", "Fluxus", "Hydrogen",
+      "Krnl", "Swift", "JJSploit", "Opiumware", "Madium", "Athena",
+      "Isaeva", "Lynx", "Lucid", "Matcha", "Yub-X", "ByteBreaker",
+      "Rosemary", "Pluto", "Trigon Evo", "Electron", "Evon", "Celery",
+      "Delta", "Xeno"
+    ];
+
     const baseRaw = `https://raw.githubusercontent.com/${CONFIG.user}/${CONFIG.repo}/${CONFIG.branch}/scripts/`;
+    const STORE_KEY = "ayratma_hub_auth";
 
     function makeLoadstring(file) {
       return `loadstring(game:HttpGet("${baseRaw}${file}"))()`;
@@ -208,7 +311,16 @@
       }
     }
 
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
     function render() {
+      document.getElementById("execCount").textContent = EXECUTORS.length;
+      document.getElementById("execList").innerHTML =
+        EXECUTORS.map(n => `<span class="chip">${n}</span>`).join("");
+
       const list = document.getElementById("list");
       if (!SCRIPTS.length) {
         list.innerHTML = `<div class="card empty">Henüz script eklenmedi.</div>`;
@@ -237,7 +349,48 @@
       });
     }
 
-    render();
+    function unlock() {
+      document.getElementById("gate").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      render();
+    }
+
+    function lock() {
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("gate").classList.remove("hidden");
+      document.getElementById("gateKey").value = "";
+      document.getElementById("gateKey").focus();
+    }
+
+    async function tryLogin() {
+      const val = document.getElementById("gateKey").value.trim();
+      const err = document.getElementById("gateError");
+      if (!val) { err.textContent = "Anahtar boş olamaz."; return; }
+      try {
+        const h = await sha256(val);
+        if (h === CONFIG.keyHash) {
+          err.textContent = "";
+          localStorage.setItem(STORE_KEY, "1");
+          unlock();
+        } else {
+          err.textContent = "Yanlış anahtar.";
+        }
+      } catch (e) {
+        err.textContent = "Bu tarayıcıda giriş yapılamadı (HTTPS gerekli).";
+      }
+    }
+
+    document.getElementById("gateBtn").addEventListener("click", tryLogin);
+    document.getElementById("gateKey").addEventListener("keydown", e => {
+      if (e.key === "Enter") tryLogin();
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORE_KEY);
+      lock();
+    });
+
+    if (localStorage.getItem(STORE_KEY) === "1") unlock();
+    else document.getElementById("gateKey").focus();
   </script>
 </body>
 </html>
